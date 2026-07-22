@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase, type Poll } from '@/lib/supabase'
+import { percent } from '@/lib/results'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -166,7 +167,7 @@ function ResultBar({
   total: number
   picked: boolean
 }) {
-  const pct = total === 0 ? 0 : Math.round((count / total) * 100)
+  const pct = percent(count, total)
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-between text-sm">

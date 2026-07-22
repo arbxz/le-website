@@ -112,6 +112,26 @@ const steps: Step[] = [
       href: 'https://supabase.com/docs/guides/database/postgres/row-level-security',
     },
   },
+  {
+    n: '06',
+    title: 'Add tests with Vitest',
+    blurb:
+      'Set up Vitest — the Vite-native test runner — with React Testing Library. It reuses the existing Vite config, so the @/ alias, TypeScript and JSX just work, with a Jest-compatible API.',
+    commands: [
+      'pnpm add -D vitest @testing-library/react @testing-library/jest-dom jsdom',
+      'pnpm test',
+    ],
+    manual: [
+      'Integration test: the vote flow with Supabase mocked — tap a choice, assert the insert fired and results appear, all offline.',
+    ],
+    notes: [
+      {
+        title: 'Next: run them in CI',
+        body: 'These tests are the foundation for a CI/CD pipeline — the plan is to run pnpm test automatically on every push so a broken change never reaches main.',
+      },
+    ],
+    link: { label: 'vitest.dev', href: 'https://vitest.dev' },
+  },
 ]
 
 function CommandLine({ cmd }: { cmd: string }) {
