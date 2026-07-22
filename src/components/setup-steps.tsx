@@ -132,6 +132,31 @@ const steps: Step[] = [
     ],
     link: { label: 'vitest.dev', href: 'https://vitest.dev' },
   },
+  {
+    n: '07',
+    title: 'Run the tests in CI with GitHub Actions',
+    blurb:
+      'Added a GitHub Actions workflow that lints, builds and runs the test suite automatically on every push to main and every pull request — so a broken change is caught before it merges.',
+    manual: [
+      'Committed .github/workflows/ci.yml — GitHub picks up any workflow in that folder automatically, no dashboard setup needed.',
+      'The job installs with a frozen lockfile, then runs pnpm lint, pnpm build and pnpm test in order; any failure fails the check.',
+      'Pinned the pnpm and Node versions so the pipeline runs the exact same toolchain as local.',
+    ],
+    notes: [
+      {
+        title: 'No secrets needed',
+        body: 'The tests mock Supabase and the build never runs app code, so CI needs no API keys. The gitignored .env stays on local machines only — the pipeline is fully self-contained.',
+      },
+      {
+        title: 'Make it a required check',
+        body: 'On GitHub, add a branch protection rule on main requiring the CI check to pass before merging. Now green tests are not a suggestion — they are the gate.',
+      },
+    ],
+    link: {
+      label: 'docs.github.com/actions',
+      href: 'https://docs.github.com/actions',
+    },
+  },
 ]
 
 function CommandLine({ cmd }: { cmd: string }) {
