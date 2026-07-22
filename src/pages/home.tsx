@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { VotePanel } from '@/components/vote-panel'
 import { SetupSteps } from '@/components/setup-steps'
 
 export function Home() {
@@ -12,8 +13,11 @@ export function Home() {
           admin →
         </Link>
       </div>
+      <VotePanel />
+      <div className="mx-auto w-full max-w-3xl px-6">
+        <hr className="border-neutral-200" />
+      </div>
       <SetupSteps />
- 
     </main>
   )
 }

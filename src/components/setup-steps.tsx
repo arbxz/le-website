@@ -7,11 +7,23 @@ type Step = {
   blurb: string
   commands?: string[]
   manual?: string[]
-  note?: { title: string; body: string }
+  notes?: { title: string; body: string }[]
   link?: { label: string; href: string }
 }
 
 const steps: Step[] = [
+  {
+    n: '00',
+    title: 'The problem statement',
+    blurb:
+      'This project exists to settle one very important national question through mass polling — collecting real votes from as many people as possible so the answer is backed by data, not opinion.',
+    notes: [
+      {
+        title: 'The question',
+        body: 'Morisien ki pli content : roti ou dal puri?',
+      },
+    ],
+  },
   {
     n: '01',
     title: 'Scaffold the project with Vite',
@@ -42,10 +54,16 @@ const steps: Step[] = [
       'Ran supabase/schema.sql in the SQL Editor to create the polls and votes tables.',
       'Enabled Row Level Security: polls & votes are public to read, anyone can insert a vote.',
     ],
-    note: {
-      title: 'Keeping keys out of git',
-      body: 'The URL and anon key live in .env as VITE_ vars. .env is gitignored so real keys are never committed — only .env.example (with placeholders) is tracked.',
-    },
+    notes: [
+      {
+        title: 'What is the anon key?',
+        body: "It's the public address to the database that ships in the app. Think of it like a shop's opening hours posted on the door: anyone can read it, and it only lets people do what the shop already allows — here, read the polls and drop a vote in the box. It is meant to be public. The keys to the safe (the service_role key) stay hidden on the server.",
+      },
+      {
+        title: 'Keeping keys out of git',
+        body: 'The URL and anon key live in .env as VITE_ vars. .env is gitignored so real keys are never committed — only .env.example (with placeholders) is tracked.',
+      },
+    ],
     link: {
       label: 'supabase.com/docs',
       href: 'https://supabase.com/docs',
@@ -62,13 +80,36 @@ const steps: Step[] = [
       'The /admin route checks for a live auth session — no session shows a login form, never the poll editor.',
       'RLS on the database only lets authenticated users insert polls, so the guard holds even if the UI is bypassed.',
     ],
-    note: {
-      title: 'Two layers, not one',
-      body: 'The UI gate is convenience; the real lock is Row Level Security. The public anon key is not authenticated, so the database itself rejects any poll creation from a visitor.',
-    },
+    notes: [
+      {
+        title: 'Two layers, not one',
+        body: 'The UI gate is convenience; the real lock is Row Level Security. The public anon key is not authenticated, so the database itself rejects any poll creation from a visitor.',
+      },
+    ],
     link: {
       label: 'supabase.com/docs/guides/auth',
       href: 'https://supabase.com/docs/guides/auth',
+    },
+  },
+  {
+    n: '05',
+    title: 'Build the public voting UI',
+    blurb:
+      'Added the vote panel visitors actually use: pick roti or dal puri, then see live results as a bar chart. All of it runs on the public anon key.',
+    manual: [
+      'Reads polls and vote tallies through the anon key — safe because RLS only exposes what the public is allowed to see.',
+      'Casting a vote is an insert-only call; nobody can read personal data, edit, or delete through the client.',
+      'Never trust the browser: the anon key is public by design, so every rule is enforced by the database, not the UI.',
+    ],
+    notes: [
+      {
+        title: 'Safe API calls to the backend',
+        body: 'The client only ever holds the public anon key and only makes the minimal calls it needs. The service_role key stays server-side and out of the bundle. Row Level Security is the single source of truth for who can do what.',
+      },
+    ],
+    link: {
+      label: 'supabase.com/docs/guides/database/postgres/row-level-security',
+      href: 'https://supabase.com/docs/guides/database/postgres/row-level-security',
     },
   },
 ]
@@ -122,14 +163,15 @@ function StepCard({ step }: { step: Step }) {
           </ol>
         )}
 
-        {step.note && (
-          <div className="rounded-lg border border-neutral-200 border-l-2 border-l-black bg-neutral-50 p-4">
-            <p className="mb-1 text-sm font-medium text-black">
-              {step.note.title}
-            </p>
-            <p className="text-sm text-neutral-600">{step.note.body}</p>
+        {step.notes?.map((note) => (
+          <div
+            key={note.title}
+            className="rounded-lg border border-neutral-200 border-l-2 border-l-black bg-neutral-50 p-4"
+          >
+            <p className="mb-1 text-sm font-medium text-black">{note.title}</p>
+            <p className="text-sm text-neutral-600">{note.body}</p>
           </div>
-        )}
+        ))}
 
         {step.link && (
           <a
