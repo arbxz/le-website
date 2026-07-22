@@ -157,6 +157,25 @@ const steps: Step[] = [
       href: 'https://docs.github.com/actions',
     },
   },
+  {
+    n: '08',
+    title: 'Pre-production checks before shipping',
+    blurb:
+      'A final sweep before pushing to prod: strip dead weight, confirm nothing secret leaks, keep the conventions tidy and make sure it holds up on a phone.',
+    manual: [
+      'Redundant code & assets: removed unreferenced files (stray SVGs); the strict TypeScript build already fails on any unused variable or import.',
+      'Unused packages: audited dependencies against real imports and dropped lucide-react, which was installed but never used.',
+      'Secrets: .env is gitignored and untracked, no keys are hardcoded in the source, and only the public anon key ever reaches the browser.',
+      'Naming: files use kebab-case, folders stay lowercase, and commits follow one convention so the history reads as clean steps.',
+      'Responsive: layout uses max-width containers and relative units, long commands wrap instead of overflowing, and it reflows down to phone widths.',
+    ],
+    notes: [
+      {
+        title: 'The point of a pre-flight',
+        body: 'None of these are new features — they are the difference between “it works on my machine” and something you are willing to put in front of real users. Cheap to do now, expensive to fix after launch.',
+      },
+    ],
+  },
 ]
 
 function CommandLine({ cmd }: { cmd: string }) {
