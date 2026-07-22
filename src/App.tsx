@@ -1,10 +1,13 @@
-import { SetupSteps } from '@/components/setup-steps'
+import { Routes, Route } from 'react-router-dom'
+import { Home } from '@/pages/home'
+import { Admin } from '@/pages/admin'
 
 function App() {
   return (
-    <main className="min-h-screen w-full bg-white text-black">
-      <SetupSteps />
-    </main>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/admin" element={<Admin />} />
+    </Routes>
   )
 }
 

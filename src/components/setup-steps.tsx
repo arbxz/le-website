@@ -51,6 +51,26 @@ const steps: Step[] = [
       href: 'https://supabase.com/docs',
     },
   },
+  {
+    n: '04',
+    title: 'Build a protected admin route',
+    blurb:
+      'Added a /admin route where polls are created. Protection is enforced in two layers so no visitor can reach it.',
+    commands: ['pnpm install react-router-dom'],
+    manual: [
+      'Created an admin user in the Supabase dashboard (Authentication → Users) and turned public sign-ups off.',
+      'The /admin route checks for a live auth session — no session shows a login form, never the poll editor.',
+      'RLS on the database only lets authenticated users insert polls, so the guard holds even if the UI is bypassed.',
+    ],
+    note: {
+      title: 'Two layers, not one',
+      body: 'The UI gate is convenience; the real lock is Row Level Security. The public anon key is not authenticated, so the database itself rejects any poll creation from a visitor.',
+    },
+    link: {
+      label: 'supabase.com/docs/guides/auth',
+      href: 'https://supabase.com/docs/guides/auth',
+    },
+  },
 ]
 
 function CommandLine({ cmd }: { cmd: string }) {
@@ -128,7 +148,7 @@ function StepCard({ step }: { step: Step }) {
 
 export function SetupSteps() {
   return (
-    <section className="mx-auto w-full max-w-3xl px-6 py-16 text-left">
+    <section className="mx-auto w-full max-w-3xl px-6 pb-16 pt-8 text-left">
       <p className="mb-2 font-mono text-xs tracking-widest text-neutral-500 uppercase">
         Setup phase
       </p>

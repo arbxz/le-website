@@ -35,4 +35,11 @@ create policy "votes are public" on votes
 create policy "anyone can vote" on votes
   for insert with check (true);
 
--- Creating polls is left to the admin (added in a later step).
+-- Only logged-in admins can create or delete polls. The anon key (used in the
+-- browser) is NOT authenticated, so visitors can never reach these — the guard
+-- lives on the database, not just in the UI.
+create policy "authenticated can create polls" on polls
+  for insert to authenticated with check (true);
+
+create policy "authenticated can delete polls" on polls
+  for delete to authenticated using (true);
