@@ -5,8 +5,10 @@ type Step = {
   n: string
   title: string
   blurb: string
-  commands: string[]
-  link: { label: string; href: string }
+  commands?: string[]
+  manual?: string[]
+  note?: { title: string; body: string }
+  link?: { label: string; href: string }
 }
 
 const steps: Step[] = [
@@ -29,6 +31,26 @@ const steps: Step[] = [
     ],
     link: { label: 'ui.shadcn.com', href: 'https://ui.shadcn.com' },
   },
+  {
+    n: '03',
+    title: 'Set up Supabase for the voting backend',
+    blurb:
+      'Added Supabase as the backend. Each poll is one question with two either/or choices; every vote is a row pointing at option A or B.',
+    commands: ['pnpm install @supabase/supabase-js'],
+    manual: [
+      'Created a new project on supabase.com and grabbed the Project URL + anon key from Settings → API.',
+      'Ran supabase/schema.sql in the SQL Editor to create the polls and votes tables.',
+      'Enabled Row Level Security: polls & votes are public to read, anyone can insert a vote.',
+    ],
+    note: {
+      title: 'Keeping keys out of git',
+      body: 'The URL and anon key live in .env as VITE_ vars. .env is gitignored so real keys are never committed — only .env.example (with placeholders) is tracked.',
+    },
+    link: {
+      label: 'supabase.com/docs',
+      href: 'https://supabase.com/docs',
+    },
+  },
 ]
 
 function CommandLine({ cmd }: { cmd: string }) {
@@ -44,6 +66,66 @@ function CommandLine({ cmd }: { cmd: string }) {
   )
 }
 
+function StepCard({ step }: { step: Step }) {
+  return (
+    <Card className="border-neutral-200 bg-white text-black shadow-none">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <Badge
+            variant="outline"
+            className="border-neutral-300 font-mono text-neutral-500"
+          >
+            {step.n}
+          </Badge>
+          <CardTitle className="text-lg text-black">{step.title}</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <p className="text-sm text-neutral-600">{step.blurb}</p>
+
+        {step.commands && (
+          <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+            {step.commands.map((cmd) => (
+              <CommandLine key={cmd} cmd={cmd} />
+            ))}
+          </div>
+        )}
+
+        {step.manual && (
+          <ol className="flex flex-col gap-2 text-sm text-neutral-600">
+            {step.manual.map((item, i) => (
+              <li key={item} className="flex gap-2">
+                <span className="font-mono text-neutral-400">{i + 1}.</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {step.note && (
+          <div className="rounded-lg border border-neutral-200 border-l-2 border-l-black bg-neutral-50 p-4">
+            <p className="mb-1 text-sm font-medium text-black">
+              {step.note.title}
+            </p>
+            <p className="text-sm text-neutral-600">{step.note.body}</p>
+          </div>
+        )}
+
+        {step.link && (
+          <a
+            href={step.link.href}
+            target="_blank"
+            rel="noreferrer"
+            className="w-fit font-mono text-xs text-neutral-500 underline underline-offset-4 hover:text-black"
+          >
+            {step.link.label} ↗
+          </a>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 export function SetupSteps() {
   return (
     <section className="mx-auto w-full max-w-3xl px-6 py-16 text-left">
@@ -56,42 +138,7 @@ export function SetupSteps() {
 
       <div className="flex flex-col gap-6">
         {steps.map((step) => (
-          <Card
-            key={step.n}
-            className="border-neutral-200 bg-white text-black shadow-none"
-          >
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <Badge
-                  variant="outline"
-                  className="border-neutral-300 font-mono text-neutral-500"
-                >
-                  {step.n}
-                </Badge>
-                <CardTitle className="text-lg text-black">
-                  {step.title}
-                </CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <p className="text-sm text-neutral-600">{step.blurb}</p>
-
-              <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-                {step.commands.map((cmd) => (
-                  <CommandLine key={cmd} cmd={cmd} />
-                ))}
-              </div>
-
-              <a
-                href={step.link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="w-fit font-mono text-xs text-neutral-500 underline underline-offset-4 hover:text-black"
-              >
-                {step.link.label} ↗
-              </a>
-            </CardContent>
-          </Card>
+          <StepCard key={step.n} step={step} />
         ))}
       </div>
     </section>
