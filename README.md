@@ -184,15 +184,29 @@ and check out any commit hash directly.
 
 ## Deploying
 
-Any static host works (the app is a Vite SPA). On **Netlify**:
+Any static host works (the app is a Vite SPA). The easiest route is to **connect
+your GitHub repo directly** to a host like **Netlify** or **Vercel** — then you
+never build or upload anything by hand. The host clones the repo, runs the build
+in the cloud, and republishes automatically **on every push** (continuous
+deployment). Push to `main`, and a minute later the live site is updated.
+
+When you connect the repo, set:
 
 - Build command: `pnpm build`
 - Publish directory: `dist`
-- Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables.
+- Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
   **Do not** mark them as "secret" — they're `VITE_` vars that end up in the
   public bundle, and Netlify's secret scanner will fail the build if you do.
 
+(You *can* still build locally with `pnpm build` and drag-and-drop the `dist`
+folder, but connecting GitHub is less work and stays in sync with your commits.)
+
 ---
+
+## Author
+
+Built by **Arbaaz Mowlabucus** —
+[LinkedIn](https://www.linkedin.com/in/arbaaz-mowlabucus-15bb17160/).
 
 ## License
 

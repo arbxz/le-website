@@ -1,8 +1,28 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
+type Category =
+  | 'Concept'
+  | 'Frontend'
+  | 'Backend'
+  | 'Security'
+  | 'Testing'
+  | 'DevOps'
+
+// A subtle tint per layer so the category reads at a glance without shouting
+// over the black-on-white design.
+const categoryStyles: Record<Category, string> = {
+  Concept: 'border-neutral-200 bg-neutral-100 text-neutral-600',
+  Frontend: 'border-blue-200 bg-blue-50 text-blue-700',
+  Backend: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  Security: 'border-rose-200 bg-rose-50 text-rose-700',
+  Testing: 'border-violet-200 bg-violet-50 text-violet-700',
+  DevOps: 'border-amber-200 bg-amber-50 text-amber-700',
+}
+
 type Step = {
   n: string
+  tag: Category
   title: string
   blurb: string
   commands?: string[]
@@ -14,6 +34,7 @@ type Step = {
 const steps: Step[] = [
   {
     n: '00',
+    tag: 'Concept',
     title: 'The problem statement',
     blurb:
       'This project exists to settle one very important national question through mass polling — collecting real votes from as many people as possible so the answer is backed by data, not opinion.',
@@ -26,6 +47,7 @@ const steps: Step[] = [
   },
   {
     n: '01',
+    tag: 'Frontend',
     title: 'Scaffold the project with Vite',
     blurb:
       'Bootstrapped a React + TypeScript app using Vite for instant dev server and fast builds.',
@@ -34,6 +56,7 @@ const steps: Step[] = [
   },
   {
     n: '02',
+    tag: 'Frontend',
     title: 'Add styling with Tailwind & shadcn/ui',
     blurb:
       'Installed Tailwind CSS v4 and initialised shadcn/ui for a set of accessible, ready-to-use components.',
@@ -51,6 +74,7 @@ const steps: Step[] = [
   },
   {
     n: '03',
+    tag: 'Backend',
     title: 'Set up Supabase for the voting backend',
     blurb:
       'Added Supabase as the backend. Each poll is one question with two either/or choices; every vote is a row pointing at option A or B.',
@@ -77,6 +101,7 @@ const steps: Step[] = [
   },
   {
     n: '04',
+    tag: 'Security',
     title: 'Build a protected admin route',
     blurb:
       'Added a /admin route where polls are created. Protection is enforced in two layers so no visitor can reach it.',
@@ -85,11 +110,16 @@ const steps: Step[] = [
       'Created an admin user in the Supabase dashboard (Authentication → Users) and turned public sign-ups off.',
       'The /admin route checks for a live auth session — no session shows a login form, never the poll editor.',
       'RLS on the database only lets authenticated users insert polls, so the guard holds even if the UI is bypassed.',
+      'The poll form validates input (required fields, length limits, distinct choices) before any request is sent.',
     ],
     notes: [
       {
         title: 'Two layers, not one',
         body: 'The UI gate is convenience; the real lock is Row Level Security. The public anon key is not authenticated, so the database itself rejects any poll creation from a visitor.',
+      },
+      {
+        title: 'Validate on the client, enforce on the server',
+        body: 'Form validation gives fast feedback, but a determined user can bypass it. The same length limits are re-checked by CHECK constraints in the database, so malformed or oversized polls are rejected no matter how the request arrives — defense in depth.',
       },
     ],
     link: {
@@ -99,6 +129,7 @@ const steps: Step[] = [
   },
   {
     n: '05',
+    tag: 'Frontend',
     title: 'Build the public voting UI',
     blurb:
       'Added the vote panel visitors actually use: pick roti or dal puri, then see live results as a bar chart. All of it runs on the public anon key.',
@@ -120,6 +151,7 @@ const steps: Step[] = [
   },
   {
     n: '06',
+    tag: 'Testing',
     title: 'Add tests with Vitest',
     blurb:
       'Set up Vitest — the Vite-native test runner — with React Testing Library. It reuses the existing Vite config, so the @/ alias, TypeScript and JSX just work, with a Jest-compatible API.',
@@ -140,6 +172,7 @@ const steps: Step[] = [
   },
   {
     n: '07',
+    tag: 'DevOps',
     title: 'Run the tests in CI with GitHub Actions',
     blurb:
       'Added a GitHub Actions workflow that lints, builds and runs the test suite automatically on every push to main and every pull request — so a broken change is caught before it merges.',
@@ -165,6 +198,7 @@ const steps: Step[] = [
   },
   {
     n: '08',
+    tag: 'DevOps',
     title: 'Pre-production checks before shipping',
     blurb:
       'A final sweep before pushing to prod: strip dead weight, confirm nothing secret leaks, keep the conventions tidy and make sure it holds up on a phone.',
@@ -201,14 +235,22 @@ function StepCard({ step }: { step: Step }) {
   return (
     <Card className="border-neutral-200 bg-white text-black shadow-none">
       <CardHeader>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Badge
+              variant="outline"
+              className="border-neutral-300 font-mono text-neutral-500"
+            >
+              {step.n}
+            </Badge>
+            <CardTitle className="text-lg text-black">{step.title}</CardTitle>
+          </div>
           <Badge
             variant="outline"
-            className="border-neutral-300 font-mono text-neutral-500"
+            className={`shrink-0 ${categoryStyles[step.tag]}`}
           >
-            {step.n}
+            {step.tag}
           </Badge>
-          <CardTitle className="text-lg text-black">{step.title}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

@@ -43,3 +43,24 @@ create policy "authenticated can create polls" on polls
 
 create policy "authenticated can delete polls" on polls
   for delete to authenticated using (true);
+
+-- 4. Input constraints — defense in depth. The admin form validates input in
+-- the browser, but that can be bypassed. These CHECK constraints enforce the
+-- same limits in the database, so malformed or oversized polls are rejected no
+-- matter how the insert arrives. The DO block makes this safe to re-run on an
+-- existing project.
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'polls_question_len') then
+    alter table polls add constraint polls_question_len
+      check (char_length(trim(question)) between 3 and 200);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'polls_option_a_len') then
+    alter table polls add constraint polls_option_a_len
+      check (char_length(trim(option_a)) between 1 and 80);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'polls_option_b_len') then
+    alter table polls add constraint polls_option_b_len
+      check (char_length(trim(option_b)) between 1 and 80);
+  end if;
+end $$;

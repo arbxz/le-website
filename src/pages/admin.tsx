@@ -2,10 +2,22 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, type Poll } from '@/lib/supabase'
 import { useSession } from '@/lib/use-session'
+import {
+  validatePoll,
+  validateEmail,
+  POLL_LIMITS,
+  type PollErrors,
+} from '@/lib/validation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
+// Small helper for showing a field-level validation message.
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null
+  return <p className="text-sm text-destructive">{message}</p>
+}
 
 export function Admin() {
   const { session, loading } = useSession()
@@ -38,14 +50,24 @@ export function Admin() {
 function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setBusy(true)
     setError(null)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+
+    // Validate before making any network request.
+    const emailProblem = validateEmail(email)
+    setEmailError(emailProblem)
+    if (emailProblem || !password) return
+
+    setBusy(true)
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
     if (error) setError(error.message)
     setBusy(false)
   }
@@ -56,7 +78,7 @@ function LoginForm() {
         <CardTitle className="text-lg">Sign in</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -64,8 +86,10 @@ function LoginForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
+              aria-invalid={!!emailError}
+              autoComplete="email"
             />
+            <FieldError message={emailError ?? undefined} />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="password">Password</Label>
@@ -74,7 +98,7 @@ function LoginForm() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
+              autoComplete="current-password"
             />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
@@ -92,6 +116,7 @@ function PollManager({ email }: { email: string }) {
   const [question, setQuestion] = useState('')
   const [optionA, setOptionA] = useState('')
   const [optionB, setOptionB] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<PollErrors>({})
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -110,8 +135,15 @@ function PollManager({ email }: { email: string }) {
 
   async function createPoll(e: React.FormEvent) {
     e.preventDefault()
-    setBusy(true)
     setError(null)
+
+    // Validate before touching the network. If anything is off, show the
+    // messages and stop — no request is made.
+    const problems = validatePoll({ question, optionA, optionB })
+    setFieldErrors(problems)
+    if (Object.keys(problems).length > 0) return
+
+    setBusy(true)
     const { error } = await supabase.from('polls').insert({
       question: question.trim(),
       option_a: optionA.trim(),
@@ -123,6 +155,7 @@ function PollManager({ email }: { email: string }) {
       setQuestion('')
       setOptionA('')
       setOptionB('')
+      setFieldErrors({})
       await loadPolls()
     }
     setBusy(false)
@@ -154,7 +187,7 @@ function PollManager({ email }: { email: string }) {
           <CardTitle className="text-lg">Create a poll</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={createPoll} className="flex flex-col gap-4">
+          <form onSubmit={createPoll} noValidate className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="question">Question</Label>
               <Input
@@ -162,8 +195,10 @@ function PollManager({ email }: { email: string }) {
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 placeholder="Roti or Dal?"
-                required
+                maxLength={POLL_LIMITS.question.max}
+                aria-invalid={!!fieldErrors.question}
               />
+              <FieldError message={fieldErrors.question} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
@@ -173,8 +208,10 @@ function PollManager({ email }: { email: string }) {
                   value={optionA}
                   onChange={(e) => setOptionA(e.target.value)}
                   placeholder="Roti"
-                  required
+                  maxLength={POLL_LIMITS.option.max}
+                  aria-invalid={!!fieldErrors.optionA}
                 />
+                <FieldError message={fieldErrors.optionA} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="b">Option B</Label>
@@ -183,8 +220,10 @@ function PollManager({ email }: { email: string }) {
                   value={optionB}
                   onChange={(e) => setOptionB(e.target.value)}
                   placeholder="Dal"
-                  required
+                  maxLength={POLL_LIMITS.option.max}
+                  aria-invalid={!!fieldErrors.optionB}
                 />
+                <FieldError message={fieldErrors.optionB} />
               </div>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
