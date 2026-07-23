@@ -14,12 +14,12 @@ export function Home() {
           admin →
         </Link>
       </div>
+      <RepoCta />
       <VotePanel />
       <div className="mx-auto w-full max-w-3xl px-6">
         <hr className="border-neutral-200" />
       </div>
       <SetupSteps />
-      <RepoCta />
     </main>
   )
 }
