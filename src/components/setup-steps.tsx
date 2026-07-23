@@ -41,6 +41,12 @@ const steps: Step[] = [
       'pnpm install tailwindcss @tailwindcss/vite',
       'pnpm dlx shadcn@latest init --preset [CODE] --template vite',
     ],
+    notes: [
+      {
+        title: 'Following along?',
+        body: '[CODE] is a placeholder for a shadcn registry preset (it sets the theme). If you just want the defaults, run "pnpm dlx shadcn@latest init" with no preset and answer the prompts. Full setup instructions are in the README.',
+      },
+    ],
     link: { label: 'ui.shadcn.com', href: 'https://ui.shadcn.com' },
   },
   {

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { VotePanel } from '@/components/vote-panel'
 import { SetupSteps } from '@/components/setup-steps'
+import { RepoCta } from '@/components/repo-cta'
 
 export function Home() {
   return (
@@ -18,6 +19,7 @@ export function Home() {
         <hr className="border-neutral-200" />
       </div>
       <SetupSteps />
+      <RepoCta />
     </main>
   )
 }
